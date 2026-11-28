@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="WhatsApp Lite">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>WhatsApp Lite</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+    body { font-family: -apple-system, Helvetica, Arial, sans-serif; background: #e5ddd5; color: #111; }
+    #app { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; height: 100%; }
+    .view { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-flex: 1; flex: 1; min-height: 0; }
+    .hidden { display: none !important; }
+    header { background: #075e54; color: #fff; padding: 10px 12px; font-size: 17px; font-weight: bold;
+             display: -webkit-flex; display: flex; align-items: center; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    header .title { -webkit-flex: 1; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #back { background: none; margin: 0 8px 0 -4px; padding: 0 8px; font-size: 28px; line-height: 28px; font-weight: normal; }
+    #banner { background: #f0ad4e; color: #222; font-size: 13px; text-align: center; padding: 5px 8px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    #toast { position: absolute; left: 12px; right: 12px; top: 60px; background: rgba(0,0,0,.8); color: #fff;
+             padding: 9px 12px; border-radius: 8px; font-size: 14px; text-align: center; z-index: 10; }
+    input, button, select { font-family: inherit; -webkit-appearance: none; appearance: none; border-radius: 0; outline: none; }
+    /* 16px minimum : en dessous, iOS zoome automatiquement dans le champ */
+    input { font-size: 16px; }
+    button { background: #128c7e; color: #fff; border: none; border-radius: 18px; font-size: 16px; font-weight: bold; padding: 0 16px; }
+    #filter-input { width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #ddd; background: #fff; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    #chats { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; }
+    .chat { display: -webkit-flex; display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid #eee; }
+    .chat:active { background: #eee; }
+    .avatar { width: 44px; height: 44px; border-radius: 22px; background: #9db2ad; color: #fff; font-size: 19px; font-weight: bold;
+              display: -webkit-flex; display: flex; align-items: center; justify-content: center; margin-right: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    .cmain { -webkit-flex: 1; flex: 1; min-width: 0; }
+    .cname { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cprev { font-size: 14px; color: #777; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+    .cside { text-align: right; margin-left: 8px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    .ctime { font-size: 12px; color: #888; }
+    .badge { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; padding: 0 6px; margin-top: 4px;
+             border-radius: 10px; background: #25d366; color: #fff; font-size: 12px; font-weight: bold; text-align: center; }
+    .empty { padding: 24px 16px; text-align: center; color: #888; font-size: 14px; }
+    #messages { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px;
+                display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+    .msg { -webkit-flex-shrink: 0; flex-shrink: 0; /* evite l'ecrasement des bulles sur iOS */
+           max-width: 82%; margin-bottom: 6px; padding: 7px 10px; border-radius: 8px; font-size: 16px; line-height: 1.35;
+           word-wrap: break-word; overflow-wrap: break-word; white-space: pre-wrap; }
+    .msg.in { background: #fff; -webkit-align-self: flex-start; align-self: flex-start; }
+    .msg.out { background: #dcf8c6; -webkit-align-self: flex-end; align-self: flex-end; }
+    .meta { font-size: 12px; color: #128c7e; font-weight: bold; margin-bottom: 2px; }
+    .time { font-size: 11px; color: #888; text-align: right; margin-top: 3px; }
+    .day { -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-align-self: center; align-self: center; background: #d9e8f0; color: #555;
+           font-size: 12px; padding: 3px 10px; border-radius: 8px; margin: 6px 0 10px; }
+    #send-form { display: -webkit-flex; display: flex; padding: 8px; background: #f0f0f0; border-top: 1px solid #ccc; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    #msg-input { -webkit-flex: 1; flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid #ccc; border-radius: 18px; background: #fff; }
+    #send-form button { margin-left: 8px; height: 38px; }
+    #v-login { background: #075e54; justify-content: center; padding: 24px; color: #fff; text-align: center; }
+    #v-login h1 { font-size: 24px; margin-bottom: 8px; }
+    #v-login p { font-size: 14px; margin-bottom: 18px; opacity: .85; }
+    #token-input { width: 100%; padding: 12px; border: none; border-radius: 10px; margin-bottom: 12px; text-align: center; }
+    #login-btn { width: 100%; height: 46px; background: #25d366; }
+    #v-link { background: #fff; }
+    #link-body { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 18px; font-size: 15px; line-height: 1.45; color: #333; }
+    #link-body p { margin-bottom: 14px; }
+    #phone-input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 10px; margin-bottom: 12px; }
+    #pair-btn { width: 100%; height: 46px; }
+    #pair-code { font-size: 34px; font-weight: bold; letter-spacing: 3px; text-align: center; color: #075e54; background: #e8f5f2;
+                 border-radius: 10px; padding: 16px 0; margin: 18px 0 14px; }
+    #pair-steps { font-size: 14px; color: #555; }
+    #login-err { color: #ffd0cc; font-size: 14px; margin-top: 12px; min-height: 18px; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="banner" class="hidden"></div>
+
+  <section id="v-login" class="view hidden">
+    <h1>WhatsApp Lite</h1>
+    <p id="login-help">Connexion…</p>
+    <input type="text" id="token-input" placeholder="Code d'accès" autocomplete="off" autocapitalize="off" autocorrect="off">
+    <button type="button" id="login-btn">Continuer</button>
+    <div id="login-err"></div>
+  </section>
+
+  <section id="v-link" class="view hidden">
+    <header><span class="title">Lier votre WhatsApp</span></header>
+    <div id="link-body">
+      <p>Saisissez le numéro du téléphone où WhatsApp est installé (indicatif pays + numéro, sans « + »).</p>
+      <input type="tel" id="phone-input" placeholder="ex : 22890123456" autocomplete="off">
+      <button type="button" id="pair-btn">Obtenir le code</button>
+      <div id="pair-code" class="hidden"></div>
+      <div id="pair-steps" class="hidden">
+        Sur votre téléphone : <b>WhatsApp &gt; Réglages &gt; Appareils connectés &gt; Connecter un appareil</b>,
+        puis choisissez <b>« Associer avec le numéro de téléphone à la place »</b> et saisissez ce code.
+        Cette page s'ouvrira toute seule une fois la liaison faite.
+      </div>
+    </div>
+  </section>
+
+  <section id="v-list" class="view hidden">
+    <header><span class="title">WhatsApp Lite</span></header>
+    <input type="text" id="filter-input" placeholder="Rechercher un contact ou groupe..." autocomplete="off" autocorrect="off">
+    <div id="chats"></div>
+  </section>
+
+  <section id="v-conv" class="view hidden">
+    <header><button type="button" id="back">&#8249;</button><span class="title" id="conv-title"></span></header>
+    <div id="messages"></div>
+    <form id="send-form" action="#">
+      <input type="text" id="msg-input" placeholder="Message" autocomplete="off">
+      <button type="submit">Envoyer</button>
+    </form>
+  </section>
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var TOKEN_KEY = 'wl_token';
+  var MAX_ROWS = 100;
+  var ws = null, reconnectTimer = null, pingTimer = null, toastTimer = null, renderTimer = null;
+  var lastRx = 0, authed = false;
+  var chats = [], chatMap = {}, msgs = {}, unread = {};
+  var current = '', waState = 'open', view = '', setupMode = false, noRetry = false;
+
+  function $(id) { return document.getElementById(id); }
+  var appEl = $('app'), bannerEl = $('banner'), toastEl = $('toast');
+  var filterEl = $('filter-input'), chatsEl = $('chats'), msgsEl = $('messages');
+  var formEl = $('send-form'), inputEl = $('msg-input'), tokenEl = $('token-input');
+
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // iOS : 100vh est faux avec la barre Safari, on fixe la hauteur reelle
+  function fit() { appEl.style.height = window.innerHeight + 'px'; }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  fit();
+
+  function show(name) {
+    view = name;
+    var ids = ['v-login', 'v-link', 'v-list', 'v-conv'];
+    for (var i = 0; i < ids.length; i++) $(ids[i]).className = 'view' + (ids[i] === name ? '' : ' hidden');
+  }
+  function setBanner(text) {
+    bannerEl.textContent = text || '';
+    bannerEl.className = text ? '' : 'hidden';
+  }
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.className = '';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = 'hidden'; }, 3000);
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts * 1000), n = new Date();
+    if (d.toDateString() === n.toDateString()) return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+  }
+  function fmtDay(ts) {
+    var d = new Date(ts * 1000), n = new Date();
+    if (d.toDateString() === n.toDateString()) return "Aujourd'hui";
+    var y = new Date(); y.setDate(n.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return 'Hier';
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function updateTitle() {
+    var total = 0, k;
+    for (k in unread) if (unread.hasOwnProperty(k)) total += unread[k];
+    document.title = (total ? '(' + total + ') ' : '') + 'WhatsApp Lite';
+  }
+
+  // ----- Liste des discussions -----
+  function setChats(list) {
+    chats = list || [];
+    chatMap = {};
+    for (var i = 0; i < chats.length; i++) chatMap[chats[i].id] = chats[i];
+    renderListSoon();
+  }
+  function touchChat(c) {
+    if (!c) return;
+    if (!chatMap[c.id]) chats.push(c); else chats[chats.indexOf(chatMap[c.id])] = c;
+    chatMap[c.id] = c;
+    chats.sort(function (a, b) { return b.timestamp - a.timestamp; });
+  }
+  function renderListSoon() {
+    if (renderTimer) return;
+    renderTimer = setTimeout(function () { renderTimer = null; renderList(); }, 80);
+  }
+  function renderList() {
+    var q = filterEl.value.toLowerCase().replace(/^\s+|\s+$/g, '');
+    var frag = document.createDocumentFragment(), shown = 0, i, c, num, label, row, el;
+    for (i = 0; i < chats.length && shown < MAX_ROWS; i++) {
+      c = chats[i];
+      num = c.id.split('@')[0];
+      label = c.name || num;
+      if (q && (label + ' ' + num).toLowerCase().indexOf(q) === -1) continue;
+      shown++;
+      row = document.createElement('div');
+      row.className = 'chat';
+      row.setAttribute('data-id', c.id);
+
+      el = document.createElement('div'); el.className = 'avatar';
+      el.textContent = (label.charAt(0) || '?').toUpperCase();
+      row.appendChild(el);
+
+      var main = document.createElement('div'); main.className = 'cmain';
+      el = document.createElement('div'); el.className = 'cname'; el.textContent = label; main.appendChild(el);
+      el = document.createElement('div'); el.className = 'cprev'; el.textContent = c.last || ''; main.appendChild(el);
+      row.appendChild(main);
+
+      var side = document.createElement('div'); side.className = 'cside';
+      el = document.createElement('div'); el.className = 'ctime'; el.textContent = c.timestamp ? fmtTime(c.timestamp) : ''; side.appendChild(el);
+      if (unread[c.id]) { el = document.createElement('span'); el.className = 'badge'; el.textContent = unread[c.id]; side.appendChild(el); }
+      row.appendChild(side);
+      frag.appendChild(row);
+    }
+    chatsEl.innerHTML = '';
+    if (!shown) {
+      el = document.createElement('div'); el.className = 'empty';
+      el.textContent = chats.length ? 'Aucun résultat' : 'Synchronisation des discussions…';
+      chatsEl.appendChild(el);
+    } else {
+      chatsEl.appendChild(frag);
+    }
+  }
+  chatsEl.addEventListener('click', function (e) {
+    var n = e.target;
+    while (n && n !== chatsEl && !(n.getAttribute && n.getAttribute('data-id'))) n = n.parentNode;
+    if (n && n !== chatsEl) openChat(n.getAttribute('data-id'));
+  });
+  filterEl.addEventListener('input', renderList);
+
+  // ----- Conversation -----
+  function openChat(id) {
+    current = id;
+    unread[id] = 0;
+    updateTitle();
+    var c = chatMap[id];
+    $('conv-title').textContent = c ? (c.name || id.split('@')[0]) : id.split('@')[0];
+    show('v-conv');
+    renderMessages();
+    send({ type: 'open', chatId: id });
+  }
+  $('back').addEventListener('click', function () {
+    current = '';
+    inputEl.blur();
+    show('v-list');
+    renderList();
+  });
+  function scrollBottom() { msgsEl.scrollTop = msgsEl.scrollHeight; }
+  function renderMessages() {
+    var list = msgs[current], lastDay = '', i;
+    msgsEl.innerHTML = '';
+    if (!list) { var l = document.createElement('div'); l.className = 'empty'; l.textContent = 'Chargement…'; msgsEl.appendChild(l); return; }
+    if (!list.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Aucun message récent'; msgsEl.appendChild(e); return; }
+    var frag = document.createDocumentFragment();
+    for (i = 0; i < list.length; i++) lastDay = addMsg(frag, list[i], lastDay);
+    msgsEl.appendChild(frag);
+    scrollBottom();
+  }
+  function addMsg(parent, m, lastDay) {
+    var day = fmtDay(m.ts), div, el;
+    if (day !== lastDay) { el = document.createElement('div'); el.className = 'day'; el.textContent = day; parent.appendChild(el); }
+    div = document.createElement('div');
+    div.className = 'msg ' + (m.fromMe ? 'out' : 'in');
+    if (!m.fromMe && m.chatId.indexOf('@g.us') !== -1) {
+      el = document.createElement('div'); el.className = 'meta'; el.textContent = m.sender; div.appendChild(el);
+    }
+    el = document.createElement('div'); el.textContent = m.text; div.appendChild(el);
+    el = document.createElement('div'); el.className = 'time'; el.textContent = pad(new Date(m.ts * 1000).getHours()) + ':' + pad(new Date(m.ts * 1000).getMinutes()); div.appendChild(el);
+    parent.appendChild(div);
+    return day;
+  }
+  function onNewMessage(m, chat) {
+    touchChat(chat);
+    var list = msgs[m.chatId], dup = false, i;
+    if (list) {
+      for (i = 0; i < list.length; i++) if (list[i].id === m.id) { dup = true; break; }
+      if (!dup) { list.push(m); if (list.length > 50) list.shift(); }
+    }
+    if (m.chatId === current) {
+      if (list && !dup) {
+        var near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 150 || m.fromMe;
+        if (list.length === 1) renderMessages();
+        else { addMsg(msgsEl, m, list.length > 1 ? fmtDay(list[list.length - 2].ts) : ''); if (near) scrollBottom(); }
+      }
+    } else if (!m.fromMe) {
+      unread[m.chatId] = (unread[m.chatId] || 0) + 1;
+      updateTitle();
+    }
+    renderListSoon();
+  }
+
+  // ----- Connexion WebSocket -----
+  function send(obj) {
+    if (ws && ws.readyState === 1 && authed) { ws.send(JSON.stringify(obj)); return true; }
+    return false;
+  }
+  function stopPing() { if (pingTimer) { clearInterval(pingTimer); pingTimer = null; } }
+  function startPing() {
+    stopPing();
+    pingTimer = setInterval(function () {
+      if (Date.now() - lastRx > 45000) { forceReconnect(); return; }
+      send({ type: 'ping' });
+    }, 20000);
+  }
+  function scheduleReconnect() {
+    if (reconnectTimer) return;
+    reconnectTimer = setTimeout(function () { reconnectTimer = null; connect(); }, 2500);
+  }
+  function forceReconnect() {
+    if (ws) { var s = ws; ws = null; try { s.close(); } catch (e) {} }
+    authed = false; stopPing();
+    connect();
+  }
+  function connect() {
+    var token = load(TOKEN_KEY);
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+    setBanner('Connexion…');
+    var sock;
+    try { sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/'); }
+    catch (e) { scheduleReconnect(); return; }
+    ws = sock; authed = false;
+    sock.onopen = function () { sock.send(JSON.stringify(token ? { type: 'auth', token: token } : { type: 'hello' })); };
+    sock.onmessage = function (ev) {
+      var d; lastRx = Date.now();
+      try { d = JSON.parse(ev.data); } catch (e) { return; }
+      handle(d);
+    };
+    sock.onclose = function () {
+      if (ws !== sock) return;
+      authed = false; stopPing();
+      if (noRetry) return;
+      setBanner('Reconnexion…');
+      scheduleReconnect();
+    };
+  }
+  function applyState(s) {
+    waState = s;
+    if (s === 'qr' || s === 'logged_out') {
+      setBanner('');
+      if (authed) {
+        if (s === 'logged_out') toast('Session WhatsApp terminée : liez à nouveau');
+        show('v-link');
+      }
+      return;
+    }
+    if (s === 'open' && view === 'v-link') show('v-list');
+    setBanner(s === 'connecting' ? 'WhatsApp se connecte…' : '');
+  }
+  function handle(d) {
+    if (d.type === 'auth_ok') {
+      authed = true; setBanner(''); startPing();
+      if (current) send({ type: 'open', chatId: current }); else show('v-list');
+    } else if (d.type === 'hello') {
+      store(TOKEN_KEY, null);
+      showLogin('', d.setup);
+    } else if (d.type === 'pair_code') {
+      var c = String(d.code || '');
+      $('pair-code').textContent = c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+      $('pair-code').className = '';
+      $('pair-steps').className = '';
+      $('pair-btn').textContent = 'Nouveau code';
+      $('pair-btn').disabled = false;
+    } else if (d.type === 'auth_error') {
+      noRetry = true;
+      store(TOKEN_KEY, null); showLogin('Code incorrect (ou trop d’essais, attendez 5 min)', false);
+    } else if (d.type === 'status') {
+      applyState(d.state);
+    } else if (d.type === 'contacts') {
+      setChats(d.chats);
+    } else if (d.type === 'history') {
+      msgs[d.chatId] = d.messages || [];
+      if (d.chatId === current) renderMessages();
+    } else if (d.type === 'new_message') {
+      onNewMessage(d.message, d.chat);
+    } else if (d.type === 'error') {
+      $('pair-btn').disabled = false;
+      toast(d.message);
+    }
+  }
+
+  // ----- Connexion / saisie -----
+  function showLogin(err, setup) {
+    setupMode = !!setup;
+    stopPing(); setBanner('');
+    $('login-help').textContent = setupMode
+      ? "Première utilisation : choisissez un code d'accès (6 caractères minimum) pour protéger cette page."
+      : "Entrez votre code d'accès.";
+    $('login-btn').textContent = setupMode ? 'Créer le code' : 'Se connecter';
+    $('login-err').textContent = err || '';
+    show('v-login');
+  }
+  $('login-btn').addEventListener('click', function () {
+    var t = tokenEl.value.replace(/^\s+|\s+$/g, '');
+    if (!t) return;
+    $('login-err').textContent = '';
+    noRetry = false;
+    if (setupMode && t.length < 6) { $('login-err').textContent = '6 caractères minimum'; return; }
+    store(TOKEN_KEY, t);
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: setupMode ? 'setup' : 'auth', token: t }));
+    else connect();
+  });
+  $('pair-btn').addEventListener('click', function () {
+    var phone = $('phone-input').value.replace(/\D/g, '');
+    if (phone.length < 8) { toast('Entrez le numéro avec l’indicatif (ex : 22890123456)'); return; }
+    if (send({ type: 'pair', phone: phone })) { $('pair-btn').disabled = true; $('pair-btn').textContent = 'Demande en cours…'; }
+    else toast('Hors ligne, réessayez');
+  });
+  tokenEl.addEventListener('keydown', function (e) { if (e.keyCode === 13) $('login-btn').click(); });
+
+  formEl.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = inputEl.value.replace(/^\s+|\s+$/g, '');
+    if (!text || !current) return;
+    if (!send({ type: 'send', chatId: current, text: text })) { toast('Hors ligne, réessayez dans un instant'); return; }
+    inputEl.value = '';
+  });
+  // Quand le clavier s'ouvre, iOS decale la page : on la remet en place
+  inputEl.addEventListener('focus', function () {
+    setTimeout(function () { window.scrollTo(0, 0); scrollBottom(); }, 300);
+  });
+
+  // iOS suspend les connexions en arriere-plan : on reconnecte au retour
+  function wake() {
+    if (document.hidden || !load(TOKEN_KEY)) return;
+    if (!ws || ws.readyState !== 1 || Date.now() - lastRx > 30000) forceReconnect();
+  }
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('online', wake);
+
+  connect();
+})();
+</script>
+</body>
+</html>
