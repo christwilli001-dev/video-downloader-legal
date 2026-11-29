@@ -1,27 +1,32 @@
-# Didier Mixeur
+# Didier Mixeur — mini studio DJ
 
-Studio audio léger qui fonctionne directement dans le navigateur. Les pistes restent sur l'appareil : aucun envoi vers un serveur.
+Interface de mixage à deux platines dans le navigateur, pensée pour rester légère et fonctionner sur Safari iOS 12, dont l'iPhone 6. Aucun framework, compte ou service externe n'est nécessaire.
+
+## Utilisation
+
+1. Ouvrez la page en HTTPS ou sur un navigateur récent.
+2. Ajoutez des fichiers audio depuis **Bibliothèque & playlist**.
+3. Touchez **A** ou **B** à côté d'une piste pour la charger sur une platine.
+4. Lancez chaque platine séparément. Utilisez le mixeur central pour le crossfader et le volume master.
 
 ## Fonctionnalités
 
-- Playlist : ajout de plusieurs fichiers, sélection, piste suivante/précédente, retrait d'une piste et vider la liste.
-- Lecture/pause, retour et avance de 10 secondes, barre de recherche audio, lecture aléatoire et répétition.
-- Réglage du volume, balance stéréo, vitesse de lecture, égaliseur trois bandes et préréglages (neutre, basses, voix, brillant), réverbération et réinitialisation.
-- Téléchargement de la piste source sélectionnée. Les effets ne sont pas exportés dans un nouveau fichier.
-- Interface responsive et contrôles tactiles.
+- Deux platines indépendantes, lecture simultanée, pause, CUE, recherche dans la piste, saut ±10 s et boucle individuelle.
+- Playlist de fichiers locaux, chargement A/B et export de la liste au format M3U (sans les fichiers eux-mêmes).
+- Crossfader, gain par platine, volume master et vitesse/pitch.
+- Préréglages d'égaliseur, réglage graves/aigus, filtre passe-bas/passe-haut et réverbération.
+- Mise en page mobile avec commandes tactiles larges et styles de compatibilité anciens navigateurs.
 
 ## Compatibilité iPhone 6
 
-La page utilise JavaScript compatible avec Safari iOS 12 et ne dépend d'aucune bibliothèque ni de WebGPU. Pour iPhone 6, mettez iOS à jour vers la dernière version proposée pour l'appareil (iOS 12.5.7), ouvrez le site avec une connexion sécurisée HTTPS, puis ajoutez-le à l'écran d'accueil si souhaité. Le navigateur doit rester au premier plan pendant l'écoute.
+Le site évite les bibliothèques et la syntaxe JavaScript moderne, utilise des éléments audio HTML et conserve une solution de lecture simple si Web Audio n'est pas disponible. iOS 12 doit être mis à jour vers la dernière version offerte par l'appareil. Hébergez sur HTTPS (par exemple GitHub Pages), car les navigateurs mobiles imposent des restrictions aux fonctions audio et aux téléchargements.
 
-La lecture dépend des formats audio décodés par Safari. Les effets avancés reposent sur Web Audio et peuvent être indisponibles ou limiter les formats pris en charge sur un ancien appareil ; dans ce cas, la lecture de base reste proposée. iOS peut autoriser un seul fichier à la fois dans le sélecteur. Les téléchargements depuis une page web peuvent également être limités par Safari.
+Sur l'iPhone, ajoutez une piste, chargez-la sur une platine et touchez Lecture pour autoriser le son. Selon Safari, le format du fichier et la mémoire limitée de l'iPhone 6, certaines fonctions audio avancées peuvent être indisponibles. La lecture en arrière-plan n'est pas garantie. Les fichiers locaux ne quittent pas l'appareil.
 
-## Déploiement
+## Limites
 
-Ouvrez `index.html` directement ou hébergez le dépôt sur GitHub Pages : **Settings → Pages → Deploy from a branch → `main` → `/ (root)`**.
+C'est un mini-mixeur web, pas une station DJ professionnelle : pas de pré-écoute casque séparée, de synchronisation automatique du tempo, de scratch tactile, d'enregistrement du mix final ni d'export des effets. Le contrôle intitulé « Pré-écoute » est un réglage d'interface indicatif et ne remplace pas une sortie casque séparée. Le téléchargement M3U exporte les noms de pistes, pas les fichiers audio. Le téléchargement des fichiers sources dépend des capacités du navigateur.
 
-En local, avec Node.js, lancez `npm start` et ouvrez `http://localhost:3000`.
+## Publication
 
-## Limites importantes
-
-L'application joue les pistes une par une ; elle ne superpose pas plusieurs pistes. L'égaliseur, la balance et la réverbération modifient l'écoute en temps réel, mais le bouton de téléchargement conserve uniquement le fichier audio original. Aucun export de mixage avec effets n'est généré.
+Sur GitHub, activez **Settings → Pages → Deploy from a branch**, puis choisissez `main` et `/ (root)`. En local, `npm start` lance le serveur Node fourni.
