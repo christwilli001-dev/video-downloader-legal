@@ -1,21 +1,27 @@
 # Didier Mixeur
 
-Site statique de mixage audio dans le navigateur pour **Didier Mixeur**.
+Studio audio léger qui fonctionne directement dans le navigateur. Les pistes restent sur l'appareil : aucun envoi vers un serveur.
 
-## Fonctions
+## Fonctionnalités
 
-- Ajout de plusieurs fichiers audio locaux.
-- Lecture, pause, avance/recul de 10 secondes et barre de progression.
-- Volume, balance gauche/droite, vitesse de lecture.
-- Égaliseur graves, médiums et aigus.
-- Réverbération simulée avec Web Audio.
-- Interface responsive pour ordinateur, tablette et iPhone.
-- Aucun fichier audio n'est envoyé vers un serveur.
+- Playlist : ajout de plusieurs fichiers, sélection, piste suivante/précédente, retrait d'une piste et vider la liste.
+- Lecture/pause, retour et avance de 10 secondes, barre de recherche audio, lecture aléatoire et répétition.
+- Réglage du volume, balance stéréo, vitesse de lecture, égaliseur trois bandes et préréglages (neutre, basses, voix, brillant), réverbération et réinitialisation.
+- Téléchargement de la piste source sélectionnée. Les effets ne sont pas exportés dans un nouveau fichier.
+- Interface responsive et contrôles tactiles.
 
-## Démarrer
+## Compatibilité iPhone 6
 
-Ouvrez `index.html` directement ou hébergez le dossier sur GitHub Pages. Les pages peuvent être activées dans **Settings → Pages** depuis la branche `main`, dossier `/ (root)`.
+La page utilise JavaScript compatible avec Safari iOS 12 et ne dépend d'aucune bibliothèque ni de WebGPU. Pour iPhone 6, mettez iOS à jour vers la dernière version proposée pour l'appareil (iOS 12.5.7), ouvrez le site avec une connexion sécurisée HTTPS, puis ajoutez-le à l'écran d'accueil si souhaité. Le navigateur doit rester au premier plan pendant l'écoute.
 
-## Mise en garde
+La lecture dépend des formats audio décodés par Safari. Les effets avancés reposent sur Web Audio et peuvent être indisponibles ou limiter les formats pris en charge sur un ancien appareil ; dans ce cas, la lecture de base reste proposée. iOS peut autoriser un seul fichier à la fois dans le sélecteur. Les téléchargements depuis une page web peuvent également être limités par Safari.
 
-L'application fonctionne avec les formats pris en charge par Safari/Chrome. Certains anciens iPhone et Safari peuvent ne pas prendre en charge le téléchargé/export audio ou tous les effets Web Audio. Le bouton Export prépare le fichier source lorsque le navigateur autorise un téléchargement depuis une URL locale.
+## Déploiement
+
+Ouvrez `index.html` directement ou hébergez le dépôt sur GitHub Pages : **Settings → Pages → Deploy from a branch → `main` → `/ (root)`**.
+
+En local, avec Node.js, lancez `npm start` et ouvrez `http://localhost:3000`.
+
+## Limites importantes
+
+L'application joue les pistes une par une ; elle ne superpose pas plusieurs pistes. L'égaliseur, la balance et la réverbération modifient l'écoute en temps réel, mais le bouton de téléchargement conserve uniquement le fichier audio original. Aucun export de mixage avec effets n'est généré.
