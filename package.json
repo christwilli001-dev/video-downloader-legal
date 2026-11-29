@@ -1,12 +1,6 @@
 {
-  "name": "nova-private-browser-assistant",
+  "name": "didier-mixeur",
   "version": "1.0.0",
   "private": true,
-  "description": "Assistant IA web avec inférence locale dans le navigateur, sans clé API.",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "scripts":{"start":"node server.js"}
 }
