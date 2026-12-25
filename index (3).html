@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pour toi</title>
+<meta name="claude:search" content="Une lettre d’amour interactive en français : une enveloppe à ouvrir, des souvenirs, des citations et un espace pour répondre.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dancing+Script:700|Lora:400,400i">
+<style>
+:root{color-scheme:dark;--fond:#1b1030;--carte:#2b1b47;--texte:#fdf0f3;--rose:#ff8fab;--or:#ffd27d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:18px/1.7 Lora,Georgia,serif;text-align:center}
+section{max-width:560px;margin:0 auto;padding:48px 22px}
+h1,h2{font-family:'Dancing Script',cursive;color:var(--rose);line-height:1.2;margin:0 0 18px}
+h1{font-size:46px}h2{font-size:34px}
+.carte{background:var(--carte);border-radius:18px;padding:22px;margin:16px 0;border:1px solid rgba(255,143,171,.3)}
+.carte b{color:var(--or)}
+button{font:inherit;border:0;border-radius:30px;padding:12px 22px;margin:6px;background:var(--rose);color:#2b0a18;cursor:pointer}
+button.sec{background:transparent;color:var(--texte);border:1px solid var(--rose)}
+button.choisi{background:var(--or);color:#2b1a00}
+textarea{width:100%;min-height:110px;font:inherit;font-size:16px;border-radius:14px;padding:12px;background:var(--fond);color:var(--texte);border:1px solid var(--rose)}
+#enveloppe{font-size:100px;background:none;animation:battre 1.4s infinite}
+#suite{display:none}
+#citation{min-height:110px;font-style:italic;transition:opacity .6s}
+.coeur{position:fixed;bottom:-30px;color:var(--rose);pointer-events:none;z-index:6;animation:monter 7s linear forwards}
+.apparait{animation:apparaitre 1.2s both}
+@keyframes battre{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes monter{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+@keyframes apparaitre{from{opacity:0;transform:translateY(30px)}}
+
+#passer.lire{left:28px;right:28px;margin:0;bottom:calc(10% + env(safe-area-inset-bottom,0px));font-size:21px;font-weight:700;padding:17px;background:#ff8fab;color:#2b0a18;border:3px solid #ffd27d;box-shadow:0 0 30px #ff2e74;animation:battre 1.3s infinite;z-index:7}
+#film{position:fixed;top:0;left:0;right:0;bottom:0;background:#07030f;z-index:5;display:none}
+#film canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+#scene{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%);font:italic 25px/1.6 Lora,Georgia,serif;color:#fdf0f3;opacity:0;transition:opacity 1s;white-space:pre-wrap;text-shadow:0 0 18px #000}
+#scene.code{font:17px/1.9 Menlo,monospace;color:#8dffb5;text-align:left;font-style:normal}
+#scene.punch{font:700 58px/1.3 'Dancing Script',cursive;color:#ff8fab;text-shadow:0 0 30px #ff2e74}
+#passer{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:14px}
+</style></head><body>
+
+<section id="accueil">
+<h1>J’ai quelque chose à te dire…</h1>
+<p>Touche le cœur.</p>
+<button id="enveloppe" aria-label="Ouvrir">💌</button>
+</section>
+
+<div id="film"><canvas id="ciel"></canvas><div id="scene"></div><button class="sec" id="passer">Passer</button></div>
+
+<div id="suite">
+<section class="apparait">
+<h1 id="bonjour"></h1>
+<p id="lettre"></p>
+</section>
+<section>
+<h2>Notre histoire</h2>
+<div class="carte"><b>La 4e</b><br>On s’est retrouvés dans la même classe. Je ne savais pas encore que tu allais autant compter.</div>
+<div class="carte"><b>La 3e</b><br>Encore ensemble. C’est là que mon cœur a compris.</div>
+<div class="carte"><b>La seconde</b><br>Je suis parti pour le lycée. J’ai changé d’endroit, pas de sentiments.</div>
+<div class="carte"><b>Aujourd’hui</b><br>J’ose enfin te le dire : je t’aime.</div>
+</section>
+<section>
+<h2>Quelques mots</h2>
+<p id="citation" class="carte"></p>
+<button class="sec" id="autre">Une autre</button>
+</section>
+<section>
+<h2>À toi de répondre</h2>
+<p>Réponds librement. Quelle que soit ta réponse, je la respecterai.</p>
+<div id="choix">
+<button class="sec">Moi aussi 💖</button>
+<button class="sec">Parlons-en ☕</button>
+<button class="sec">J’ai besoin de temps ⏳</button>
+<button class="sec">Restons amis 🤝</button>
+</div>
+<p><textarea id="message" placeholder="Écris-moi ce que tu veux…"></textarea></p>
+<button id="snap">Répondre par Snap 👻</button>
+<button class="sec" id="mail">Répondre par e-mail ✉️</button>
+<p id="info" role="status"></p>
+</section>
+</div>
+
+<script>
+// À PERSONNALISER
+var PRENOM = "Stella";   // son prénom
+var pluie;
+var SIGNATURE = ""; // ton prénom
+
+function el(id){return document.getElementById(id);}
+var lettre = "Depuis la 3e, il y a une place dans mon cœur qui porte ton nom. La vie nous a séparés quand je suis parti, mais je n’ai jamais oublié ton sourire ni ces moments où te voir suffisait à embellir ma journée. Je ne te demande rien d’autre que de lire ceci, et de me dire sincèrement ce que tu ressens.";
+el("bonjour").textContent = PRENOM ? "Chère " + PRENOM + "," : "Toi,";
+el("lettre").textContent = lettre + (SIGNATURE ? " — " + SIGNATURE : "");
+
+var citations = [
+"« Le cœur a ses raisons que la raison ne connaît point. » — Pascal",
+"Certaines personnes quittent notre classe, jamais notre mémoire.",
+"J’ai changé d’école, d’horaires et d’habitudes. Pas de préférence : toi.",
+"Si je pouvais revenir en 3e, je te le dirais plus tôt.",
+"Tu es mon plus beau souvenir, et j’aimerais que tu sois aussi mon présent."
+];
+var n = 0;
+function citer(){var c=el("citation");c.style.opacity=0;setTimeout(function(){c.textContent=citations[n%citations.length];n++;c.style.opacity=1;},500);}
+el("autre").onclick = citer;
+
+function coeur(){var c=document.createElement("span");c.className="coeur";c.textContent="♥";c.style.left=Math.random()*92+"%";c.style.fontSize=(14+Math.random()*22)+"px";document.body.appendChild(c);setTimeout(function(){document.body.removeChild(c);},7000);}
+
+var SNAP = ""; // ton nom d'utilisateur Snapchat
+var minuteries=[], anim, coeurActif=false, fini=false;
+function plus(f,ms){minuteries.push(setTimeout(f,ms));}
+function ciel(){
+  var c=el("ciel"),x=c.getContext("2d"),L=window.innerWidth,H=window.innerHeight,pts=[],t=0;
+  c.width=L;c.height=H;
+  for(var i=0;i<260;i++){var a=i/260*Math.PI*2,k=Math.min(L,H)/40;
+    pts.push({x:Math.random()*L,y:Math.random()*H,sx:Math.random()*L,sy:Math.random()*H,
+    hx:L/2+k*16*Math.pow(Math.sin(a),3),hy:H/2-k*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))});}
+  (function image(){
+    t++;x.fillStyle="rgba(7,3,15,.35)";x.fillRect(0,0,L,H);
+    var bat=coeurActif?1+0.05*Math.sin(t/8):1;
+    for(var i=0;i<pts.length;i++){var p=pts[i];
+      var cx=coeurActif?L/2+(p.hx-L/2)*bat:p.sx, cy=coeurActif?H/2+(p.hy-H/2)*bat:p.sy;
+      p.x+=(cx-p.x)*0.03;p.y+=(cy-p.y)*0.03;
+      x.fillStyle=coeurActif?"#ff5c8a":"rgba(255,230,200,"+(0.4+0.5*Math.abs(Math.sin(t/40+i)))+")";
+      x.beginPath();x.arc(p.x,p.y,coeurActif?2.4:1.3,0,7);x.fill();}
+    anim=requestAnimationFrame(image);
+  })();
+}
+function plan(texte,classe,duree,suite){
+  var s=el("scene");s.className=classe||"";s.textContent=texte;s.style.opacity=1;
+  plus(function(){s.style.opacity=0;plus(suite,1100);},duree);
+}
+function taper(texte,suite){
+  var s=el("scene"),i=0;s.className="code";s.textContent="";s.style.opacity=1;
+  (function lettreSuivante(){s.textContent=texte.slice(0,++i);
+    if(i<texte.length){plus(lettreSuivante,55);}else{plus(function(){s.style.opacity=0;plus(suite,1100);},2200);}})();
+}
+function fin(){
+  if(fini){return;}fini=true;
+  for(var i=0;i<minuteries.length;i++){clearTimeout(minuteries[i]);}
+  cancelAnimationFrame(anim);clearInterval(pluie);
+  el("film").style.display="none";el("suite").style.display="block";window.scrollTo(0,0);citer();setInterval(coeur,700);
+}
+function jouer(){
+  el("accueil").style.display="none";el("film").style.display="block";ciel();pluie=setInterval(coeur,220);
+  plan("Il était une fois, en 4e…","",2800,function(){
+  plan("…une fille que je croyais\njuste être dans ma classe.","",3200,function(){
+  plan("En 3e, mon cœur a compris.","",3000,function(){
+  plan("Puis je suis parti au lycée.\nC’est moi qui ai quitté.","",3400,function(){
+  plan("Mais toi,\ntu ne m’as jamais quitté.","",3400,function(){
+  plan("Alors aujourd’hui,\nje te le dis.","",2800,function(){
+  coeurActif=true;
+  plus(function(){var s=el("scene");s.className="punch";s.textContent=(PRENOM?PRENOM+",\n":"")+"je t’aime.";s.style.opacity=1;el("passer").textContent="Lire ma lettre 💌";el("passer").className="lire";},3000);
+  });});});});});});
+}
+el("enveloppe").onclick = jouer;
+el("passer").onclick = fin;
+
+var choix = "";
+var boutons = el("choix").getElementsByTagName("button");
+for (var i=0;i<boutons.length;i++){boutons[i].onclick=function(){for(var j=0;j<boutons.length;j++){boutons[j].className="sec";}this.className="choisi";choix=this.textContent;};}
+
+function reponse(){
+  var texte=(choix+"\n"+el("message").value).trim();
+  if(!texte){el("info").textContent="Choisis une réponse ou écris un petit mot.";}
+  return texte;
+}
+function ouvrir(url){var a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();document.body.removeChild(a);}
+el("mail").onclick=function(){
+  var t=reponse();if(!t){return;}
+  el("info").textContent="Appuie sur « Envoyer » dans ton application mail. Si rien ne s’ouvre, écris à christwilli001@gmail.com.";
+  ouvrir("mailto:christwilli001@gmail.com?subject="+encodeURIComponent("Ma réponse à ta lettre")+"&body="+encodeURIComponent(t));
+};
+el("snap").onclick=function(){
+  var t=reponse();if(!t){return;}
+  var z=document.createElement("textarea");z.value=t;z.style.fontSize="16px";document.body.appendChild(z);z.select();z.setSelectionRange(0,t.length);
+  var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  document.body.removeChild(z);
+  el("info").textContent=(ok?"Message copié. Colle-le":"Recopie ton message")+" dans un Snap, puis envoie.";
+  ouvrir(SNAP?"https://www.snapchat.com/add/"+encodeURIComponent(SNAP):"https://www.snapchat.com/");
+};
+</script>
+</body></html>
